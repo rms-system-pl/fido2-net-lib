@@ -28,4 +28,14 @@
     <PackageReference Include="System.ComponentModel.Annotations" />
   </ItemGroup>
 
+  <!--
+    RMS fork: published to the company feed under its own package ID (Documentation/netframework-port.md, section 19).
+    The copyright line is the MIT notice of the upstream project, which the license requires to keep.
+  -->
+  <PropertyGroup>
+    <PackageId>RMS.Fido2.Models</PackageId>
+    <Description>Models of the FIDO2 .NET library (WebAuthn): the RMS fork of fido2-net-lib, with .NET Framework 4.7.2 support.</Description>
+    <Copyright>Copyright (c) .NET Foundation and Contributors</Copyright>
+  </PropertyGroup>
+
 </Project>

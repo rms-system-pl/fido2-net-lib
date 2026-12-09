@@ -34,10 +34,10 @@
 
   <ItemGroup>
     <!--
-      The name of the file must equal to the name of the package which is currently
-      defaulting to the project file name (excluding file extension of course).
+      NuGet imports build/<package ID>.targets only, so the file is packed under the package ID
+      (RMS.Fido2 in this fork, see the end of this file).
     -->
-    <Content Include="build/fido2.targets" PackagePath="build/" />
+    <Content Include="build/fido2.targets" PackagePath="build/$(PackageId).targets" />
   </ItemGroup>
 
   <!-- .NET Framework support: a net472 build (see Documentation/netframework-port.md). -->
@@ -73,5 +73,16 @@
   <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
     <PackageReference Include="BouncyCastle.Cryptography" />
   </ItemGroup>
+
+  <!--
+    RMS fork: published to the company feed under its own package IDs, so that it can never be mistaken for the
+    upstream Fido2 package on nuget.org (Documentation/netframework-port.md, section 19). Assembly names and namespaces
+    are unchanged. The copyright line is the MIT notice of the upstream project, which the license requires to keep.
+  -->
+  <PropertyGroup>
+    <PackageId>RMS.Fido2</PackageId>
+    <Description>FIDO2 .NET library (WebAuthn): the RMS fork of fido2-net-lib, with .NET Framework 4.7.2 support.</Description>
+    <Copyright>Copyright (c) .NET Foundation and Contributors</Copyright>
+  </PropertyGroup>
 
 </Project>

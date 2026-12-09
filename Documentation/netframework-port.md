@@ -883,6 +883,52 @@ dashboard with a Polish display name intact, and refusal of a replayed assertion
 and a registration from another origin, another user's passkey, and a signature of 200,000 nested SEQUENCEs, after
 which the site still answered. Not verified: a real browser with a real authenticator, and full IIS.
 
+## 19. RMS packages (2026-12-09)
+
+The fork publishes the libraries to the company's Azure DevOps Artifacts feed ("RMS") under its own package IDs, so
+that they can never be mistaken for, or resolved instead of, the upstream `Fido2` packages on nuget.org:
+
+| Project | Package ID | Contents |
+|---|---|---|
+| `Src/Fido2.Models` | `RMS.Fido2.Models` | `lib/netstandard2.0`, `lib/net8.0`, `lib/net10.0` |
+| `Src/Fido2` | `RMS.Fido2` | `lib/net472`, `lib/net8.0`, `lib/net10.0`, `build/RMS.Fido2.targets`; depends on `RMS.Fido2.Models` |
+
+- Only `<PackageId>`, `<Description>` (which says it is the RMS fork) and `<Copyright>` are set, at the end of the two
+  project files. Assembly names and namespaces are unchanged, so code that uses the library does not change; only the
+  package reference does. The copyright line is the upstream MIT notice, which the license requires to keep.
+- `build/fido2.targets` (error FI0404 for net461/net462) is packed as `build/$(PackageId).targets`: NuGet imports only
+  the file named after the package ID. A net46x project gets NU1202 at restore anyway, because the package has no
+  asset below net472.
+- Fido2.AspNet and Fido2.BlazorWebAssembly are not published by the fork; if they were packed, they would depend on the
+  RMS IDs.
+- Versions: the upstream prefix with an RMS suffix, `4.0.0-beta3-rms.N`; raise N for every build pushed to the feed
+  (a version cannot be pushed twice). Commit before packing: the package records the commit it was built from.
+
+Packing (Windows, .NET 10 SDK; Fido2.Models first, both with the same suffix):
+
+```powershell
+dotnet pack Src\Fido2.Models\Fido2.Models.csproj -c Release -o artifacts -p:VersionSuffix=rms.1
+dotnet pack Src\Fido2\Fido2.csproj -c Release -o artifacts -p:VersionSuffix=rms.1
+```
+
+Pushing, from a directory outside the repository (its `nuget.config` clears the user-level sources, so the "RMS"
+source is not visible inside it), with the credentials already used to restore from RMS:
+
+```powershell
+cd $env:USERPROFILE
+dotnet nuget push "<repository>\artifacts\RMS.*-rms.1.nupkg" --source RMS --api-key az --interactive
+```
+
+Verified on 2026-12-09 with `4.0.0-beta3-rms.1`: both packages packed without warnings; the nuspecs carry the IDs, the
+MIT license, the copyright line and the dependencies above (net472: `RMS.Fido2.Models`, BouncyCastle.Cryptography
+2.7.0 and the .NET Framework packages of section 12; net8.0/net10.0 as upstream, with NSec). A net472 console
+application restored from the packages (and nuget.org) into an empty package folder imported `build/RMS.Fido2.targets`,
+built with Visual Studio 2026's MSBuild without warnings, generated its binding redirects, including System.Memory,
+and on .NET Framework 4.8 serialized credential-creation options and verified an ES256 DER signature (and rejected a
+tampered one). Restoring packages into a folder inside a project directory breaks that check: SDK-style projects add
+every file under the project directory as an item, so the net8.0/net10.0 assemblies of the packages took part in
+reference resolution and the System.Memory redirect was not generated.
+
 ## Appendix A. Trial compile: missing APIs and language features in the libraries
 
 Fido2.Models, Fido2 and Fido2.Development, for `netstandard2.0` and `net472`. Rows that come from compiler
