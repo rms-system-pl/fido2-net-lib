@@ -106,7 +106,12 @@ internal static class CryptoUtils
             return true;
         }
 
+#if NET
         using var chain = new X509Chain();
+#else
+        // Exclusive-root chain engine without downloads, as on .NET 5+ (netframework-port.md, D4).
+        using var chain = new LegacyX509Chain();
+#endif
 
         // Trust comes from the metadata statement alone; the platform's own root store has no say. A self-signed
         // anchor becomes a genuine root this way, and an intermediate anchor is still found as an issuer.

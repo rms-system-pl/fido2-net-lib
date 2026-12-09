@@ -97,7 +97,12 @@ public class AuthenticatorResponse
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CollectedClientAdditionalPaymentData? Payment { get; set; }
 
+#if NET
     protected void BaseVerify(IReadOnlySet<string> fullyQualifiedExpectedOrigins, ReadOnlySpan<byte> originalChallenge, byte[]? requestTokenBindingId, bool allowCrossOriginRequests = false)
+#else
+    // IReadOnlySet<T> does not exist before .NET 5 (netframework-port.md, D5).
+    protected void BaseVerify(ISet<string> fullyQualifiedExpectedOrigins, ReadOnlySpan<byte> originalChallenge, byte[]? requestTokenBindingId, bool allowCrossOriginRequests = false)
+#endif
     {
         // Each ceremony pins the type down further: "payment.get" is only acceptable to an assertion that was expected to be a payment.
         if (Type is not ("webauthn.create" or "webauthn.get" or "payment.get"))

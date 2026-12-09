@@ -264,9 +264,17 @@ internal sealed class Tpm : AttestationVerifier
             // 5c. If aikCert contains an extension with OID 1.3.6.1.4.1.45724.1.1.4 (id-fido-gen-ce-aaguid) verify that the value of this extension matches the aaguid in authenticatorData
             if (AaguidFromAttnCertExts(aikCert.Extensions) is byte[] aaguid &&
                 (!aaguid.AsSpan().SequenceEqual(Guid.Empty.ToByteArray())) &&
+#if NET
                 (new Guid(aaguid, bigEndian: true).CompareTo(request.AuthData.AttestedCredentialData!.AaGuid) != 0))
+#else
+                (GuidPolyfills.CreateBigEndian(aaguid).CompareTo(request.AuthData.AttestedCredentialData!.AaGuid) != 0))
+#endif
             {
+#if NET
                 throw new Fido2VerificationException($"aaguid malformed, expected {request.AuthData.AttestedCredentialData.AaGuid}, got {new Guid(aaguid, bigEndian: true)}");
+#else
+                throw new Fido2VerificationException($"aaguid malformed, expected {request.AuthData.AttestedCredentialData.AaGuid}, got {GuidPolyfills.CreateBigEndian(aaguid)}");
+#endif
             }
 
             return new(new VerifyAttestationResult(AttestationType.AttCa, trustPath));
@@ -629,10 +637,18 @@ public sealed class CertInfo
 
     private static readonly Dictionary<TpmAlg, ushort> s_tpmAlgToDigestSizeMap = new()
     {
+#if NET
         { TpmAlg.TPM_ALG_SHA1,   SHA1.HashSizeInBytes },
         { TpmAlg.TPM_ALG_SHA256, SHA256.HashSizeInBytes },
         { TpmAlg.TPM_ALG_SHA384, SHA384.HashSizeInBytes },
         { TpmAlg.TPM_ALG_SHA512, SHA512.HashSizeInBytes }
+#else
+        // The polyfilled HashSizeInBytes are properties rather than constants, so they need an explicit conversion.
+        { TpmAlg.TPM_ALG_SHA1,   (ushort)SHA1.HashSizeInBytes },
+        { TpmAlg.TPM_ALG_SHA256, (ushort)SHA256.HashSizeInBytes },
+        { TpmAlg.TPM_ALG_SHA384, (ushort)SHA384.HashSizeInBytes },
+        { TpmAlg.TPM_ALG_SHA512, (ushort)SHA512.HashSizeInBytes }
+#endif
     };
 
     public static (ushort size, byte[] name) NameFromTPM2BName(ReadOnlySpan<byte> ab, ref int offset)

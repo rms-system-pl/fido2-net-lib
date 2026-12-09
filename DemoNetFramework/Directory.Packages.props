@@ -1,0 +1,10 @@
+<!--
+  The repository uses central package management (root Directory.Packages.props). The demo is a classic web project
+  with pinned versions on its own PackageReference items, so central management is turned off here; this file also
+  stops NuGet from picking up the root one. The library projects it references are unaffected.
+-->
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+</Project>

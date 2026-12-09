@@ -64,7 +64,12 @@ public class Fido2ConfigurationTests
     }
 
     /// <summary>An <see cref="IReadOnlySet{T}"/> that enumerates in insertion order.</summary>
+#if NET
     private sealed class LinkedHashSet(IEnumerable<string> items) : IReadOnlySet<string>
+#else
+    // Fido2Configuration.Origins is an ISet<string> on .NET Framework, which has no IReadOnlySet<T>.
+    private sealed class LinkedHashSet(IEnumerable<string> items) : ISet<string>
+#endif
     {
         private readonly List<string> _ordered = [.. items];
         private readonly HashSet<string> _set = [.. items];
@@ -79,6 +84,19 @@ public class Fido2ConfigurationTests
         public bool IsSupersetOf(IEnumerable<string> other) => _set.IsSupersetOf(other);
         public bool Overlaps(IEnumerable<string> other) => _set.Overlaps(other);
         public bool SetEquals(IEnumerable<string> other) => _set.SetEquals(other);
+#if !NET
+        // The ISet<string> members that IReadOnlySet<string> does not have; the test only reads the set.
+        public bool IsReadOnly => true;
+        public bool Add(string item) => throw new NotSupportedException();
+        void ICollection<string>.Add(string item) => throw new NotSupportedException();
+        public void Clear() => throw new NotSupportedException();
+        public void CopyTo(string[] array, int arrayIndex) => _ordered.CopyTo(array, arrayIndex);
+        public bool Remove(string item) => throw new NotSupportedException();
+        public void ExceptWith(IEnumerable<string> other) => throw new NotSupportedException();
+        public void IntersectWith(IEnumerable<string> other) => throw new NotSupportedException();
+        public void SymmetricExceptWith(IEnumerable<string> other) => throw new NotSupportedException();
+        public void UnionWith(IEnumerable<string> other) => throw new NotSupportedException();
+#endif
     }
 
     [Fact]

@@ -66,6 +66,14 @@ var options = _fido2.RequestNewCredential(new RequestNewCredentialParams
 
 In practice this costs little: ES256 is universally supported by authenticators, and EdDSA is rare.
 
+## The .NET Framework build
+
+The `net472` build never references NSec, which has no .NET Framework asset. There, Ed25519 is verified with
+`BouncyCastle.Cryptography` instead (see [netframework-port.md](netframework-port.md)). `DisableNSec=true` means
+the same on every target: EdDSA is refused with `UnimplementedAlgorithm`. On `net472` the BouncyCastle reference
+stays, because PEM certificate chains (x5u) and the ECDSA signature encoding use it as well; its Ed25519 code is not
+compiled in.
+
 ## Caveats
 
 - This is a **source-build switch**, not a runtime one. The published NuGet package is built normally and

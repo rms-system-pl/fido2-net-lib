@@ -48,9 +48,18 @@ public sealed class Base64UrlConverter : JsonConverter<byte[]>
 
                     try
                     {
+#if NET
                         _ = Base64.DecodeFromUtf8(source, rentedBuffer, out _, out int written);
 
                         return rentedBuffer[0..written];
+#else
+                        // System.Memory's decoder stops at the first whitespace byte where .NET 8+ skips whitespace, so
+                        // ignoring the status would return truncated data; anything but a complete decode is refused.
+                        if (Base64Polyfills.DecodeFromUtf8SkippingWhitespace(source, rentedBuffer, out int written) != OperationStatus.Done)
+                            throw new JsonException("Expected data to be in Base64Url format, but received invalid Base64 encoding instead.");
+
+                        return rentedBuffer.AsSpan(0, written).ToArray();
+#endif
                     }
                     finally
                     {

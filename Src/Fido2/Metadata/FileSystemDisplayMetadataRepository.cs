@@ -61,7 +61,12 @@ public sealed class FileSystemDisplayMetadataRepository : IAuthenticatorDisplayM
 
         try
         {
+#if NET
             await using var fileStream = new FileStream(_filePath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
+#else
+            // FileStream is not IAsyncDisposable on .NET Framework; a read-only stream has nothing to flush.
+            using var fileStream = new FileStream(_filePath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
+#endif
 
             var raw = await JsonSerializer.DeserializeAsync(
                 fileStream,

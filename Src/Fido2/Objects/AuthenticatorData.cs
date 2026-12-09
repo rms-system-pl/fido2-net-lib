@@ -19,7 +19,12 @@ public sealed class AuthenticatorData(
     /// Minimum length of the authenticator data structure.
     /// <see href="https://www.w3.org/TR/webauthn-3/#sctn-authenticator-data"/>
     /// </summary>
+#if NET
     internal const int MinLength = SHA256.HashSizeInBytes + sizeof(AuthenticatorFlags) + sizeof(uint);
+#else
+    // The polyfilled SHA256.HashSizeInBytes is a property rather than a constant.
+    internal const int MinLength = 32 + sizeof(AuthenticatorFlags) + sizeof(uint);
+#endif
 
     /// <summary>
     /// SHA-256 hash of the RP ID the credential is scoped to.

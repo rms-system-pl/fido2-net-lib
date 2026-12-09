@@ -1,0 +1,45 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>@ViewBag.Title - Passkeys with FIDO2 .NET on ASP.NET MVC 5</title>
+
+    @* The same front-end as the ASP.NET Core demo: Bulma, Font Awesome and sweetalert2 from CDNs (pinned). *@
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bulma/0.7.4/css/bulma.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.25/dist/sweetalert2.all.min.js"></script>
+    <script defer src="https://use.fontawesome.com/releases/v5.3.1/js/all.js"></script>
+    <style>
+        .hero {
+            background-color: #4f46e5;
+            background-image: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
+        }
+    </style>
+    <script src="@Url.Content("~/Scripts/helpers.js")"></script>
+</head>
+<body data-passkey-image="@Url.Content("~/Content/images/passkey.svg")">
+    <section class="hero is-black">
+        <div class="hero-body">
+            <div class="container">
+                <h1 class="title">
+                    <a href="@Url.Action("Index", "Home")" class="has-text-white">Passkeys on ASP.NET MVC 5</a>
+                </h1>
+                <h2 class="subtitle">FIDO2 .NET library on .NET Framework 4.8</h2>
+            </div>
+        </div>
+    </section>
+
+    @RenderBody()
+
+    <footer class="footer">
+        <div class="content has-text-centered">
+            <p>
+                A demo of the <a href="https://github.com/passwordless-lib/fido2-net-lib">FIDO2 .NET library</a>.
+                Users and passkeys are kept in memory and lost when the application restarts.
+            </p>
+        </div>
+    </footer>
+
+    @RenderSection("scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,76 @@
+﻿@{
+    ViewBag.Title = "Register or sign in";
+}
+
+<div class="section">
+    <div class="container">
+        <div class="content">
+            <p>
+                Register a passkey for a username, then sign in with it. No password is involved: the passkey stays on
+                your device or security key, and the server keeps only its public key. Your device may ask for a PIN,
+                a fingerprint or your face to unlock the passkey; that check happens locally.
+            </p>
+        </div>
+
+        <div class="notification is-danger" id="notSupportedWarning" style="display:none">
+            This browser does not support WebAuthn, or this page is not served from a secure origin (https, or
+            http://localhost).
+        </div>
+
+        <div class="columns">
+            <div class="column is-5">
+                <h3 class="title is-4">Register a passkey</h3>
+                <form id="register"
+                      data-options-url="@Url.Action("RegistrationOptions", "Passkeys")"
+                      data-complete-url="@Url.Action("Register", "Passkeys")">
+                    <div class="field">
+                        <label class="label" for="register-userName">Username</label>
+                        <div class="control has-icons-left">
+                            <input class="input" type="text" id="register-userName" name="userName" placeholder="alice" autocomplete="username webauthn" required />
+                            <span class="icon is-small is-left"><i class="fas fa-user"></i></span>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="label" for="register-displayName">Display name</label>
+                        <div class="control has-icons-left">
+                            <input class="input" type="text" id="register-displayName" name="displayName" placeholder="Alice Example" />
+                            <span class="icon is-small is-left"><i class="fas fa-id-card"></i></span>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <div class="control">
+                            <button class="button is-link" type="submit">Register passkey</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="column is-2"></div>
+
+            <div class="column is-5">
+                <h3 class="title is-4">Sign in</h3>
+                <form id="signin"
+                      data-options-url="@Url.Action("SignInOptions", "Passkeys")"
+                      data-complete-url="@Url.Action("SignIn", "Passkeys")">
+                    <div class="field">
+                        <label class="label" for="signin-userName">Username</label>
+                        <div class="control has-icons-left">
+                            <input class="input" type="text" id="signin-userName" name="userName" placeholder="alice" autocomplete="username webauthn" required />
+                            <span class="icon is-small is-left"><i class="fas fa-user"></i></span>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <div class="control">
+                            <button class="button is-link" type="submit">Sign in with a passkey</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="@Url.Content("~/Scripts/webauthn.js")"></script>
+    <script src="@Url.Content("~/Scripts/index.js")"></script>
+}

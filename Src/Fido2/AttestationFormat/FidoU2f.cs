@@ -41,6 +41,11 @@ internal sealed class FidoU2f : AttestationVerifier
 
         var keyParams = pubKey.ExportParameters(false);
 
+#if !NET
+        // .NET Framework exports a named curve with only Oid.FriendlyName set; restore Oid.Value for the check below.
+        keyParams.Curve = EcCurvePolyfills.WithOidValue(keyParams.Curve);
+#endif
+
         if (!keyParams.Curve.Oid.Value!.Equals(ECCurve.NamedCurves.nistP256.Oid.Value, StringComparison.Ordinal))
         {
             throw new Fido2VerificationException(Fido2ErrorCode.InvalidAttestation, "Attestation certificate public key is not an Elliptic Curve (EC) public key over the P-256 curve");

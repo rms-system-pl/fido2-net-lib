@@ -73,7 +73,12 @@ public class L3SpecTestVectorTests
 
         Assert.Equal(vector.Format, credential.AttestationFormat);
         Assert.Equal(Convert.FromHexString(vector.CredentialId), credential.Id);
+#if NET
         Assert.Equal(new Guid(Convert.FromHexString(vector.Aaguid), bigEndian: true), credential.AaGuid);
+#else
+        // Same expected value: Guid(ReadOnlySpan<byte>, bigEndian) does not exist on .NET Framework.
+        Assert.Equal(GuidPolyfills.CreateBigEndian(Convert.FromHexString(vector.Aaguid)), credential.AaGuid);
+#endif
 
         // The registration output is what the authentication is verified against, exactly as a Relying Party
         // would do it: the stored public key, signature counter and backup eligibility all come from above.

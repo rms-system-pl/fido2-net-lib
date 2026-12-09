@@ -136,7 +136,11 @@ internal sealed class CertificateRevocationList
             throw new AsnContentException("The CRL signature algorithm does not match the one in tbsCertList");
         }
 
+#if NET
         var issuer = new X500DistinguishedName(tbs.ReadEncodedValue().Span);
+#else
+        var issuer = new X500DistinguishedName(tbs.ReadEncodedValue().ToArray());
+#endif
         DateTimeOffset thisUpdate = ReadTime(tbs);
 
         DateTimeOffset? nextUpdate = null;
@@ -238,7 +242,12 @@ internal sealed class CertificateRevocationList
     {
         // Serial numbers are compared as the integers they are, so an encoding difference (such as the sign-padding
         // octet a value with its top bit set carries) between the certificate and the CRL entry cannot hide a match.
+#if NET
         var serialNumber = new BigInteger(certificate.SerialNumberBytes.Span, isUnsigned: false, isBigEndian: true);
+#else
+        // GetSerialNumber returns the same two's-complement octets, least significant first, which is BigInteger's order.
+        var serialNumber = new BigInteger(certificate.GetSerialNumber());
+#endif
 
         foreach (BigInteger revokedSerialNumber in _revokedSerialNumbers)
         {

@@ -6,7 +6,9 @@ using Fido2NetLib.Cbor;
 using Fido2NetLib.Exceptions;
 
 #if !FIDO2_DISABLE_NSEC
+#if NET
 using NSec.Cryptography;
+#endif
 #endif
 
 namespace Fido2NetLib.Objects;
@@ -19,7 +21,12 @@ public sealed class CredentialPublicKey
     internal readonly ECDsa? _ecdsa;
     internal readonly RSA? _rsa;
 #if !FIDO2_DISABLE_NSEC
+#if NET
     internal readonly NSec.Cryptography.PublicKey? _eddsa;
+#else
+    // NSec has only a net8.0 asset; the old target verifies Ed25519 with BouncyCastle (netframework-port.md, D6).
+    internal readonly Ed25519PublicKey? _eddsa;
+#endif
 #endif
 #if NET10_0_OR_GREATER
     internal readonly MLDsa? _mldsa;
@@ -151,7 +158,11 @@ public sealed class CredentialPublicKey
 #if FIDO2_DISABLE_NSEC
                 throw new Fido2VerificationException(Fido2ErrorCode.UnimplementedAlgorithm, EdDsaUnavailable);
 #else
+#if NET
                 return SignatureAlgorithm.Ed25519.Verify(_eddsa!, data, signature);
+#else
+                return _eddsa!.Verify(data, signature);
+#endif
 #endif
 
             case COSE.KeyType.AKP:
@@ -176,7 +187,12 @@ public sealed class CredentialPublicKey
             throw new InvalidOperationException($"Must be a RSA key. Was {_type}");
         }
 
+#if NET
         return RSA.Create(new RSAParameters
+#else
+        // RSACng explicitly: RSA.Create() would be RSACryptoServiceProvider on .NET Framework, which cannot verify PSS.
+        return CngKeyPolyfills.CreateRsa(new RSAParameters
+#endif
         {
             Modulus = (byte[])_cpk[COSE.KeyTypeParameter.N],
             Exponent = (byte[])_cpk[COSE.KeyTypeParameter.E]
@@ -243,7 +259,11 @@ public sealed class CredentialPublicKey
 
         // ECDsa.Create validates that the point actually lies on the curve, which WebAuthn L3 §5.8.5 calls out
         // as being at particular risk of falling between a crypto library and its caller.
+#if NET
         return ECDsa.Create(new ECParameters
+#else
+        return CngKeyPolyfills.CreateECDsa(new ECParameters
+#endif
         {
             Q = point,
             Curve = curve
@@ -313,7 +333,11 @@ public sealed class CredentialPublicKey
         "EdDSA is not available: this build of Fido2 was compiled with DisableNSec=true, which omits the "
         + "NSec.Cryptography dependency that provides Ed25519.";
 #else
+#if NET
     internal NSec.Cryptography.PublicKey CreateEdDSA()
+#else
+    internal Ed25519PublicKey CreateEdDSA()
+#endif
     {
         if (_type != COSE.KeyType.OKP)
         {
@@ -338,7 +362,11 @@ public sealed class CredentialPublicKey
                 goto case COSE.Algorithm.Ed25519;
 
             case COSE.Algorithm.Ed25519:
+#if NET
                 return NSec.Cryptography.PublicKey.Import(SignatureAlgorithm.Ed25519, (byte[])_cpk[COSE.KeyTypeParameter.X], KeyBlobFormat.RawPublicKey);
+#else
+                return Ed25519PublicKey.Import((byte[])_cpk[COSE.KeyTypeParameter.X]);
+#endif
 
             case COSE.Algorithm.Ed448:
                 throw new Fido2VerificationException(Fido2ErrorCode.UnimplementedAlgorithm, "Ed448 is not yet supported. NSec.Cryptography library version does not include Ed448 support.");

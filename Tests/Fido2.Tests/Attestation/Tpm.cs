@@ -5867,7 +5867,12 @@ public class Tpm : Fido2Tests.Attestation
         var ecParams = ecdsa.ExportParameters(false);
         _credentialPublicKey = Fido2Tests.MakeCredentialPublicKey(COSE.KeyType.EC2, COSE.Algorithm.ES256, COSE.EllipticCurve.P256, ecParams.Q.X, ecParams.Q.Y);
 
+#if NET
         AddTpmAttStmt(CreateEccPubArea(ecParams, TpmEccCurve.TPM_ECC_NIST_P256)[..7]);
+#else
+        // Array ranges need RuntimeHelpers.GetSubArray, which .NET Framework lacks.
+        AddTpmAttStmt(CreateEccPubArea(ecParams, TpmEccCurve.TPM_ECC_NIST_P256).AsSpan(0, 7).ToArray());
+#endif
 
         var ex = await Assert.ThrowsAsync<Fido2VerificationException>(MakeAttestationResponseAsync);
         Assert.Equal(Fido2ErrorCode.InvalidAttestation, ex.Code);

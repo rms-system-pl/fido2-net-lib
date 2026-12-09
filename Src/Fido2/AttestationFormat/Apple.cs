@@ -128,7 +128,12 @@ internal sealed class Apple : AttestationVerifier
         // caller (AppleAppAttest) has already validated the chain against a different root.
         if (_verifyChain)
         {
+#if NET
             using var chain = new X509Chain();
+#else
+            // Exclusive-root chain engine without downloads, as on .NET 5+ (netframework-port.md, D4).
+            using var chain = new LegacyX509Chain();
+#endif
             chain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
             chain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
             chain.ChainPolicy.CustomTrustStore.Add(_trustAnchor);

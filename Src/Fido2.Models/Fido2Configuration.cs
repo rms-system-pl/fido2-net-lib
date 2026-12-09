@@ -8,8 +8,14 @@ namespace Fido2NetLib;
 
 public class Fido2Configuration
 {
+#if NET
     private IReadOnlySet<string> _origins;
     private IReadOnlySet<string> _fullyQualifiedOrigins;
+#else
+    // IReadOnlySet<T> does not exist before .NET 5; HashSet<string> remains assignable (netframework-port.md, D5).
+    private ISet<string> _origins;
+    private ISet<string> _fullyQualifiedOrigins;
+#endif
 
     /// <summary>
     /// Create the configuration for Fido2.
@@ -75,11 +81,19 @@ public class Fido2Configuration
     /// <summary>
     /// Server origins, including protocol host and port.
     /// </summary>
+#if NET
     public IReadOnlySet<string> Origins
+#else
+    public ISet<string> Origins
+#endif
     {
         get
         {
+#if NET
             _origins ??= new HashSet<string>(0);
+#else
+            _origins ??= new HashSet<string>();
+#endif
 
             return _origins;
         }
@@ -94,13 +108,21 @@ public class Fido2Configuration
     /// <summary>
     /// Fully Qualified Server origins, generated automatically from Origins.
     /// </summary>
+#if NET
     public IReadOnlySet<string> FullyQualifiedOrigins
+#else
+    public ISet<string> FullyQualifiedOrigins
+#endif
     {
         get
         {
             if (_fullyQualifiedOrigins == null)
             {
+#if NET
                 Origins = new HashSet<string>(0);
+#else
+                Origins = new HashSet<string>();
+#endif
             }
 
             return _fullyQualifiedOrigins;

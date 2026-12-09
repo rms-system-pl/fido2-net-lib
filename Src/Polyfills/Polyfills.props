@@ -1,0 +1,45 @@
+<!--
+  Settings for the .NET Framework support targets (netstandard2.0 / net472) of the libraries under Src/.
+  Imported by the project files that have such a target; nothing in here applies to net8.0 or net10.0.
+  See Documentation/netframework-port.md.
+-->
+<Project>
+
+  <PropertyGroup>
+    <Fido2IsLegacyTarget Condition="'$(TargetFramework)' == 'netstandard2.0' or '$(TargetFramework)' == 'net472'">true</Fido2IsLegacyTarget>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Fido2IsLegacyTarget)' == 'true'">
+    <!--
+      C# 14 on these targets only: static BCL members that are missing downlevel (SHA256.HashData,
+      ArgumentNullException.ThrowIfNull, ...) are supplied as extension members in Common/, so the call sites stay
+      identical to the net8.0/net10.0 code, which keeps the repository's LangVersion.
+    -->
+    <LangVersion>14</LangVersion>
+
+    <!-- Trimming applies to net6.0 and later only. -->
+    <IsTrimmable>false</IsTrimmable>
+
+    <!-- PolySharp generates only the compiler-support attribute types the sources use (internal, embedded). -->
+    <PolySharpIncludeGeneratedTypes>
+      System.Runtime.CompilerServices.IsExternalInit;
+      System.Runtime.CompilerServices.RequiredMemberAttribute;
+      System.Runtime.CompilerServices.CompilerFeatureRequiredAttribute;
+      System.Runtime.CompilerServices.CallerArgumentExpressionAttribute;
+      System.Runtime.CompilerServices.CompilerLoweringPreserveAttribute;
+      System.Diagnostics.CodeAnalysis.SetsRequiredMembersAttribute;
+      System.Diagnostics.CodeAnalysis.NotNullAttribute;
+      System.Diagnostics.CodeAnalysis.NotNullWhenAttribute;
+      System.Diagnostics.CodeAnalysis.MaybeNullWhenAttribute;
+      System.Diagnostics.CodeAnalysis.MemberNotNullWhenAttribute;
+      System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembersAttribute;
+      System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes
+    </PolySharpIncludeGeneratedTypes>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(Fido2IsLegacyTarget)' == 'true'">
+    <Compile Include="$(MSBuildThisFileDirectory)Common\**\*.cs" LinkBase="Polyfills" />
+    <PackageReference Include="PolySharp" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+  </ItemGroup>
+
+</Project>

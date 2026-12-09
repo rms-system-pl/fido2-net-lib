@@ -199,7 +199,12 @@ public sealed class Fido2MetadataServiceRepository(IHttpClientFactory httpClient
                 return (rawBlob, blobUri);
             }
 
+#if NET
             var isThrottled = response.StatusCode is HttpStatusCode.TooManyRequests or HttpStatusCode.ServiceUnavailable;
+#else
+            // HttpStatusCode.TooManyRequests (429) is not defined on .NET Framework.
+            var isThrottled = response.StatusCode is (HttpStatusCode)429 or HttpStatusCode.ServiceUnavailable;
+#endif
 
             if (!isThrottled || attempt >= MaxRetryAttempts)
             {
@@ -311,7 +316,12 @@ public sealed class Fido2MetadataServiceRepository(IHttpClientFactory httpClient
         }
         var blobPublicKeys = new SecurityKey[] { leafKey };
 
+#if NET
         var certChain = new X509Chain();
+#else
+        // System trust without downloads, as on .NET 5+ (netframework-port.md, D4).
+        var certChain = new LegacyX509Chain();
+#endif
         certChain.ChainPolicy.ExtraStore.AddRange(trustedRoots.ToArray());
         certChain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
 

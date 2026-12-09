@@ -40,4 +40,38 @@
     <Content Include="build/fido2.targets" PackagePath="build/" />
   </ItemGroup>
 
+  <!-- .NET Framework support: a net472 build (see Documentation/netframework-port.md). -->
+  <PropertyGroup>
+    <TargetFrameworks>$(TargetFrameworks);net472</TargetFrameworks>
+  </PropertyGroup>
+
+  <Import Project="..\Polyfills\Polyfills.props" />
+
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net472'">
+    <!--
+      CS8602, CS8604, CS8767: the .NET Framework reference assemblies carry no nullability annotations, so flow
+      analysis reports false positives on them; the same sources are fully checked by the net8.0/net10.0 builds.
+      CS1574: XML documentation refers to members that exist only on .NET 5+ (e.g. X509ChainPolicy.CustomTrustStore).
+    -->
+    <NoWarn>$(NoWarn);CS8602;CS8604;CS8767;CS1574</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <Compile Include="..\Polyfills\Fido2\**\*.cs" LinkBase="Polyfills\Fido2" />
+    <!-- NSec.Cryptography has only a net8.0 asset; Ed25519 comes from BouncyCastle (below) on this target. -->
+    <PackageReference Remove="NSec.Cryptography" />
+    <PackageReference Include="System.Text.Json" />
+    <PackageReference Include="System.Formats.Asn1" />
+    <PackageReference Include="System.Net.Http.Json" />
+    <PackageReference Include="Microsoft.Bcl.TimeProvider" />
+  </ItemGroup>
+
+  <!--
+    BouncyCastle on net472 only, with or without DisableNSec: PEM certificate chains (x5u) and the DER to IEEE P1363
+    conversion of ECDSA signatures need it on every build; Ed25519 uses it only when NSec is not disabled.
+  -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <PackageReference Include="BouncyCastle.Cryptography" />
+  </ItemGroup>
+
 </Project>

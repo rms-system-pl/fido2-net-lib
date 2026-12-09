@@ -189,7 +189,12 @@ public sealed class ConformanceMetadataRepository : IMetadataRepository
         else if (leafCertificate.GetRSAPublicKey() is RSA rsa)
             blobPublicKeys.Add(new RsaSecurityKey(rsa));
 
+#if NET
         var certChain = new X509Chain();
+#else
+        // System trust without downloads, as on .NET 5+ (netframework-port.md, D4).
+        var certChain = new LegacyX509Chain();
+#endif
         certChain.ChainPolicy.ExtraStore.Add(rootCert);
 
         // The chain is whatever the BLOB header names, so never fetch an issuer from a URL one of its certificates gives.

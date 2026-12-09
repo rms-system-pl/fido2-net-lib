@@ -83,7 +83,13 @@ public class Apple : Fido2Tests.Attestation
         // Guards the bundled Apple WebAuthn Root CA against a transcription error: the genuine
         // "Apple WebAuthn CA 1" intermediate (validX5cStrings[1], real Apple data) must chain to it.
         using var intermediate = X509CertificateHelper.CreateFromRawData(Convert.FromBase64String(validX5cStrings[1]));
+#if NET
         using var chain = new X509Chain();
+#else
+        // .NET Framework has no custom root trust; the library's chain engine provides it (and never downloads).
+        using var chain = new LegacyX509Chain();
+        chain.ChainPolicy.DisableCertificateDownloads = true;
+#endif
         chain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
         chain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
         chain.ChainPolicy.CustomTrustStore.Add(Fido2NetLib.Apple.AppleWebAuthnRootCA);

@@ -99,7 +99,11 @@ public sealed class AttestedCredentialData
 
         position += 16;
 
+#if NET
         var aaGuid = new Guid(aaGuidBytes.Span, bigEndian: true);
+#else
+        var aaGuid = GuidPolyfills.CreateBigEndian(aaGuidBytes.Span);
+#endif
 
         // Byte length of Credential ID, 16-bit unsigned big-endian integer.
         var credentialIDLen = BinaryPrimitives.ReadUInt16BigEndian(data.Slice(position, 2).Span);

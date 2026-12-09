@@ -1,0 +1,7 @@
+<!--
+  Stops MSBuild from importing the repository's root Directory.Build.props into the demo: its settings (SDK-style
+  ImplicitUsings, LangVersion 13, TreatWarningsAsErrors, package metadata) are for the libraries under Src/. The demo
+  sets what it needs in DemoNetFramework.csproj. The library projects it references keep their own settings.
+-->
+<Project>
+</Project>

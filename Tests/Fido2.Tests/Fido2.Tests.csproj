@@ -50,4 +50,55 @@
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
+
+  <!-- .NET Framework support: run the suite on .NET Framework too (Windows only; see Documentation/netframework-port.md). -->
+  <PropertyGroup Condition="'$(OS)' == 'Windows_NT'">
+    <TargetFrameworks>$(TargetFrameworks);net472</TargetFrameworks>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net472'">
+    <!--
+      C# 14 on net472 only: the test-side BCL gaps are filled with extension members (Net472/), and the library's own
+      internal ones are reachable through InternalsVisibleTo.
+    -->
+    <LangVersion>14</LangVersion>
+    <PolySharpIncludeGeneratedTypes>
+      System.Runtime.CompilerServices.IsExternalInit;
+      System.Runtime.CompilerServices.RequiredMemberAttribute;
+      System.Runtime.CompilerServices.CompilerFeatureRequiredAttribute;
+      System.Runtime.CompilerServices.ModuleInitializerAttribute;
+      System.Diagnostics.CodeAnalysis.SetsRequiredMembersAttribute
+    </PolySharpIncludeGeneratedTypes>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' != 'net472'">
+    <Compile Remove="Net472\**" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <!-- ASP.NET Core does not exist on .NET Framework, and Fido2.AspNet is not ported. -->
+    <FrameworkReference Remove="Microsoft.AspNetCore.App" />
+    <ProjectReference Remove="..\..\Src\Fido2.AspNet\Fido2.AspNet.csproj" />
+
+    <!--
+      The tests use Fido2.AspNet's metadata service and DI helpers, which depend only on Microsoft.Extensions.*; their
+      sources are compiled into the test assembly here (the endpoint routing extensions need ASP.NET Core).
+    -->
+    <Compile Include="..\..\Src\Fido2.AspNet\*.cs" Exclude="..\..\Src\Fido2.AspNet\WellKnownWebAuthnEndpointRouteBuilderExtensions.cs" LinkBase="Fido2.AspNet" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+
+    <PackageReference Include="PolySharp" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+    <!-- Ed25519 test keys (Net472/NSecShim.cs; NSec has only a net8.0 asset) and the PKI fixtures in Net472/Pki.cs. -->
+    <PackageReference Include="BouncyCastle.Cryptography" />
+    <!-- On .NET Core this arrives transitively from Microsoft.TestPlatform.TestHost. -->
+    <PackageReference Include="Newtonsoft.Json" />
+
+    <!-- Implicit usings omit System.Net.Http for .NET Framework. -->
+    <Using Include="System.Net.Http" />
+    <Using Include="Fido2NetLib.Tests.Net472" />
+  </ItemGroup>
 </Project>

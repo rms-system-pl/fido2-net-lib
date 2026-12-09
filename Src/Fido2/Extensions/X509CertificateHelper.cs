@@ -39,8 +39,11 @@ internal static class X509CertificateHelper
         {
 #if NET9_0_OR_GREATER
             return X509CertificateLoader.LoadCertificate(rawData);
-#else
+#elif NET
             return new X509Certificate2(rawData);
+#else
+            // Only plain X.509 certificates, as X509CertificateLoader accepts (netframework-port.md, D8).
+            return X509Polyfills.LoadCertificate(rawData);
 #endif
         }
         catch (CryptographicException ex)

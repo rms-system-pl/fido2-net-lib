@@ -10,4 +10,16 @@
     <ProjectReference Include="..\Fido2\Fido2.csproj" />
   </ItemGroup>
 
+  <!-- .NET Framework support: mirrors Fido2's net472 build (see Documentation/netframework-port.md). -->
+  <PropertyGroup>
+    <TargetFrameworks>$(TargetFrameworks);net472</TargetFrameworks>
+  </PropertyGroup>
+
+  <Import Project="..\Polyfills\Polyfills.props" />
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <!-- [assembly: ExcludeFromCodeCoverage] is not valid on assemblies before .NET 5. -->
+    <Compile Remove="AssemblyInfo.cs" />
+  </ItemGroup>
+
 </Project>

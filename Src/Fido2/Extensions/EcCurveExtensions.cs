@@ -9,6 +9,11 @@ internal static class EcCurveExtensions
 {
     public static COSE.EllipticCurve ToCoseCurve(this ECCurve curve)
     {
+#if !NET
+        // .NET Framework exports a named curve with only Oid.FriendlyName set; restore Oid.Value for the checks below.
+        curve = EcCurvePolyfills.WithOidValue(curve);
+#endif
+
         if (curve.Oid.FriendlyName is "secP256k1") // OID = 1.3.132.0.10
             return COSE.EllipticCurve.P256K;
 

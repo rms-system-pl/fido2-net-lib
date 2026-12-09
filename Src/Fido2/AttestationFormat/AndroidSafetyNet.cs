@@ -231,7 +231,12 @@ internal sealed class AndroidSafetyNet : AttestationVerifier
         // 7. Verify the certificate chain terminates at the configured Google root. Google's SafetyNet root is
         // not in the FIDO Metadata Service, so this cannot be deferred to metadata-based trust-anchor validation;
         // without it a self-signed certificate issued to "attest.android.com" would be accepted.
+#if NET
         using (var chain = new X509Chain())
+#else
+        // Exclusive-root chain engine without downloads, as on .NET 5+ (netframework-port.md, D4).
+        using (var chain = new LegacyX509Chain())
+#endif
         {
             chain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
             chain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;

@@ -24,4 +24,9 @@
     <ProjectReference Include="..\..\Src\Fido2.Models\Fido2.Models.csproj" />
   </ItemGroup>
 
+  <!-- .NET Framework support: run the tests on .NET Framework too (Windows only; see Documentation/netframework-port.md). -->
+  <PropertyGroup Condition="'$(OS)' == 'Windows_NT'">
+    <TargetFrameworks>$(TargetFrameworks);net472</TargetFrameworks>
+  </PropertyGroup>
+
 </Project>

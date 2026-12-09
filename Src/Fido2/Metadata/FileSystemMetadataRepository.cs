@@ -63,7 +63,12 @@ public sealed class FileSystemMetadataRepository : IMetadataRepository
                 MetadataStatement? statement;
                 try
                 {
+#if NET
                     await using var fileStream = new FileStream(filename, FileMode.Open, FileAccess.Read);
+#else
+                    // FileStream is not IAsyncDisposable on .NET Framework; a read-only stream has nothing to flush.
+                    using var fileStream = new FileStream(filename, FileMode.Open, FileAccess.Read);
+#endif
                     statement = await JsonSerializer.DeserializeAsync(fileStream, FidoModelSerializerContext.Default.MetadataStatement, cancellationToken: cancellationToken);
                 }
                 catch (JsonException)

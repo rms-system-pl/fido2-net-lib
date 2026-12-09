@@ -45,5 +45,10 @@ public sealed class SecurePaymentConfirmationExpectations
     /// own: a merchant that calls it directly, rather than through the relying party's iframe. When
     /// <see langword="null"/>, the configured origins apply.
     /// </summary>
+#if NET
     public IReadOnlySet<string>? Origins { get; init; }
+#else
+    // IReadOnlySet<T> does not exist before .NET 5 (netframework-port.md, D5).
+    public ISet<string>? Origins { get; init; }
+#endif
 }

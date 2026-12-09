@@ -1,0 +1,62 @@
+﻿@model DashboardViewModel
+@{
+    ViewBag.Title = "Your passkeys";
+}
+
+<div class="section">
+    <div class="container">
+        <div class="level">
+            <div class="level-left">
+                <div class="level-item">
+                    <div>
+                        <h3 class="title is-4">Signed in as @Model.DisplayName</h3>
+                        <p class="subtitle is-6">Username: @Model.UserName</p>
+                    </div>
+                </div>
+            </div>
+            <div class="level-right">
+                <div class="level-item">
+                    @using (Html.BeginForm("SignOut", "Passkeys", FormMethod.Post))
+                    {
+                        <button class="button is-light" type="submit">Sign out</button>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <h4 class="title is-5">Registered passkeys (@Model.Credentials.Count)</h4>
+        <div class="table-container">
+            <table class="table is-fullwidth is-striped">
+                <thead>
+                    <tr>
+                        <th>Credential ID</th>
+                        <th>Registered (UTC)</th>
+                        <th>Authenticator</th>
+                        <th>AAGUID</th>
+                        <th>Synced</th>
+                        <th>Discoverable</th>
+                        <th>Signature counter</th>
+                        <th>Attestation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (CredentialViewModel credential in Model.Credentials)
+                    {
+                        <tr>
+                            <td><code title="@credential.CredentialId">@credential.ShortCredentialId</code></td>
+                            <td>@credential.RegisteredAtText</td>
+                            <td>@credential.AuthenticatorAttachment</td>
+                            <td><code>@credential.Aaguid</code></td>
+                            <td>@credential.IsBackedUpText</td>
+                            <td>@credential.IsDiscoverableText</td>
+                            <td>@credential.SignatureCounter</td>
+                            <td>@credential.AttestationFormat</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <p><a href="@Url.Action("Index", "Home")">Register another passkey</a></p>
+    </div>
+</div>

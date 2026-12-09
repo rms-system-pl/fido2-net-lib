@@ -71,7 +71,12 @@ internal sealed class AppleAppAttest : AttestationVerifier
         }
 
         // Verify the validity of the certificates using Apple's App Attest root certificate.
+#if NET
         var chain = new X509Chain();
+#else
+        // Exclusive-root chain engine without downloads, as on .NET 5+ (netframework-port.md, D4).
+        var chain = new LegacyX509Chain();
+#endif
         chain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
         chain.ChainPolicy.CustomTrustStore.Add(_trustAnchor);
         chain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
