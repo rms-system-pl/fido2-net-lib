@@ -68,20 +68,6 @@
     <PackageReference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform" Version="4.1.0" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Src\Fido2\Fido2.csproj">
-      <Project>{671046B3-32C4-4430-A71F-27192EACECD0}</Project>
-      <Name>Fido2</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Src\Fido2.Models\Fido2.Models.csproj">
-      <Project>{08AA0431-3BBF-49EF-8DEF-5433B3068D92}</Project>
-      <Name>Fido2.Models</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Src\Fido2.Development\Fido2.Development.csproj">
-      <Project>{08089F2C-A0EE-4B2A-BFE6-B959DEAA4971}</Project>
-      <Name>Fido2.Development</Name>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
     <Compile Include="App_Start\PasskeyConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="Controllers\HomeController.cs" />
@@ -113,6 +99,20 @@
     <None Include="README.md" />
     <!-- A file-based app run with `dotnet run EndToEnd.cs` against the running site (README.md); never compiled here. -->
     <None Include="EndToEnd\EndToEnd.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Src\Fido2.Development\Fido2.Development.csproj">
+      <Project>{08089f2c-a0ee-4b2a-bfe6-b959deaa4971}</Project>
+      <Name>Fido2.Development</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Src\Fido2.Models\Fido2.Models.csproj">
+      <Project>{08aa0431-3bbf-49ef-8def-5433b3068d92}</Project>
+      <Name>Fido2.Models</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Src\Fido2\Fido2.csproj">
+      <Project>{671046b3-32c4-4430-a71f-27192eacecd0}</Project>
+      <Name>Fido2</Name>
+    </ProjectReference>
   </ItemGroup>
   <PropertyGroup>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>

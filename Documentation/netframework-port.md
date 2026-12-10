@@ -797,10 +797,15 @@ SDK 11.0.100. Not verified:
 - building the net472 target on Linux through the reference-assembly package.
 
 Environment: restores used a copy of `nuget.config` with `<clear />` (NU1507 with this machine's user-level feeds),
-and `TestAppleAppAttestProd` fails on every target because of the Polish OS display language. Since 2026-12-09 the
-repository's own `nuget.config` has that `<clear />` as a local change, so that Visual Studio restores as well (it
-failed in all 14 projects with NU1507 before, at HEAD too); with it, Visual Studio 2026 18.12.1's MSBuild builds the
-solution with 0 errors and 0 warnings. That line is not part of the port and should not go upstream.
+and `TestAppleAppAttestProd` fails on every target because of the Polish OS display language. On 2026-12-09 the
+repository's own `nuget.config` first got that `<clear />`, so that Visual Studio restores as well (it failed in all
+14 projects with NU1507 before, at HEAD too); with it, Visual Studio 2026 18.12.1's MSBuild builds the solution with
+0 errors and 0 warnings. The same day the `<clear />` was replaced by package source mapping, so the user-level and
+machine-wide feeds (among them the company "RMS" feed) are visible in the repository again: every package maps to
+nuget.org except `RMS.*`, which maps to "RMS" only. Restore of the solution then passes with Visual Studio's MSBuild
+and with `dotnet restore`, without NU1507; with the sources cleared (a machine without the "RMS" feed) restore
+passes as well, the "RMS" mapping just matching nothing. The mapping names this fork's feed and should not go
+upstream.
 
 ## 16. Pre-existing observations (not changed by this port)
 
@@ -911,12 +916,11 @@ dotnet pack Src\Fido2.Models\Fido2.Models.csproj -c Release -o artifacts -p:Vers
 dotnet pack Src\Fido2\Fido2.csproj -c Release -o artifacts -p:VersionSuffix=rms.1
 ```
 
-Pushing, from a directory outside the repository (its `nuget.config` clears the user-level sources, so the "RMS"
-source is not visible inside it), with the credentials already used to restore from RMS:
+Pushing, from the repository root (the "RMS" source comes from the user-level `nuget.config`, section 15), with the
+credentials already used to restore from RMS:
 
 ```powershell
-cd $env:USERPROFILE
-dotnet nuget push "<repository>\artifacts\RMS.*-rms.1.nupkg" --source RMS --api-key az --interactive
+dotnet nuget push "artifacts\RMS.*-rms.1.nupkg" --source RMS --api-key az --interactive
 ```
 
 Verified on 2026-12-09 with `4.0.0-beta3-rms.1`: both packages packed without warnings; the nuspecs carry the IDs, the
@@ -1075,8 +1079,8 @@ New (all compiled for the old targets only, or data and documentation):
 Added on 2026-12-09, outside the port itself: `DemoNetFramework/` (the ASP.NET MVC 5 demo and its end-to-end script
 `EndToEnd/EndToEnd.cs`, section 18).
 
-Local only, not part of the port: `nuget.config` (`<clear />`, section 15) and `.claude/launch.json` (starts the demo
-on IIS Express for Claude Code's preview).
+Fork only, not part of the port: `nuget.config` (package source mapping with the "RMS" feed, section 15). Local
+only: `.claude/launch.json` (starts the demo on IIS Express for Claude Code's preview).
 
 Not in the repository: `artifacts/Fido2.Models.4.0.0-beta3-netfx.1.nupkg` and
 `artifacts/Fido2.4.0.0-beta3-netfx.1.nupkg` (the directory is git-ignored).
